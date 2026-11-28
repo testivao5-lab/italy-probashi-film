@@ -40,7 +40,7 @@ node tools/ingest.mjs      # data.ts নতুন করে লিখে
 npm install
 npm run dev                # বাইন্ডার পাতা + প্লেয়ার
 npx remotion studio        # Remotion Studio (composition সম্পাদনা)
-npx remotion render MainStory out/film.mp4 --concurrency=4
+npx remotion render MainStory out/film.mp4 --concurrency=$(nproc)
 npx remotion still MainStory out/frame.png --frame=4200
 ```
 

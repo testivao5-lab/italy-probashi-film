@@ -10,10 +10,12 @@
   --color-gate: #0c0b09;
   --color-silver: #c9c4b6;
 
-  --font-slate: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* every stack falls through to the Bengali face so no glyph ever renders
+     as tofu: IBM Plex Mono / Big Shoulders / Instrument Serif cover Latin only */
+  --font-slate: "Big Shoulders Display", "Anek Bangla", "Arial Narrow", Impact, sans-serif;
+  --font-mono: "IBM Plex Mono", "Anek Bangla", ui-monospace, SFMono-Regular, monospace;
   --font-bn: "Anek Bangla", "Noto Sans Bengali", sans-serif;
-  --font-editorial: "Instrument Serif", Georgia, serif;
+  --font-editorial: "Instrument Serif", "Anek Bangla", Georgia, serif;
 }
 
 @layer base {

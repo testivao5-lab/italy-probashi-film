@@ -42,7 +42,7 @@ export const ShotList: React.FC<Props> = ({ time, onSeek }) => {
                 ["FPS", "30"],
                 ["FORMAT", "1920×1080"],
                 ["FRAMES", "19,862"],
-                ["DURATION", "11:02:01"],
+                ["DURATION", "00:11:02:01"],
                 ["AUDIO", "24 kHz MONO"],
                 ["SILENCE GAPS", "303"],
                 ["VOICED", "52.3%"],

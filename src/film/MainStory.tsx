@@ -97,8 +97,16 @@ const SceneBlock: React.FC<{ scene: Scene }> = ({ scene }) => {
         }}
       >
         SCENE {pad2(scene.no)}
-        <span style={{ color: "rgba(201,196,182,0.75)", marginLeft: 18, letterSpacing: "0.16em" }}>
-          {scene.location.toUpperCase()} · {scene.time}
+        <span
+          style={{
+            fontFamily: FONT_BN,
+            color: "rgba(201,196,182,0.78)",
+            marginLeft: 18,
+            letterSpacing: "0.1em",
+            textTransform: "none",
+          }}
+        >
+          {scene.location} · {scene.time}
         </span>
       </div>
 
@@ -147,7 +155,16 @@ const ShotOverlay: React.FC<{ shot: Shot; scene: Scene }> = ({ shot, scene }) =>
           SC{pad2(scene.no)} / {shot.id}
         </div>
         {shot.camera ? (
-          <div style={{ maxWidth: 460, fontSize: 14, letterSpacing: "0.08em", color: "rgba(201,196,182,0.4)", textTransform: "none" }}>
+          <div
+            style={{
+              fontFamily: FONT_BN,
+              maxWidth: 460,
+              fontSize: 15,
+              letterSpacing: "0.04em",
+              color: "rgba(201,196,182,0.42)",
+              textTransform: "none",
+            }}
+          >
             {shot.camera}
           </div>
         ) : null}

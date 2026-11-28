@@ -5,6 +5,6 @@ export const anek = loadAnek();
 export const plex = loadPlex();
 
 export const FONT_BN = `${anek.fontFamily}, "Noto Sans Bengali", sans-serif`;
-export const FONT_MONO = `${plex.fontFamily}, ui-monospace, monospace`;
+export const FONT_MONO = `${plex.fontFamily}, ${anek.fontFamily}, ui-monospace, monospace`;
 
 export const waitForFonts = () => Promise.all([anek.waitUntilDone(), plex.waitUntilDone()]);
