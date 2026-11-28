@@ -1,0 +1,74 @@
+name: Render film
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: render-film
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Remotion → MP4 (ubuntu-latest, 4 vCPU / 16 GB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Re-derives src/film/data.ts from the storyboard + the real narration.wav.
+      # Shot boundaries are snapped to silence gaps detected in the audio.
+      - name: Ingest sources
+        run: node tools/ingest.mjs
+
+      - name: Sanity check timeline
+        run: node -e "const d=require('fs').readFileSync('src/film/data.ts','utf8');const s=d.match(/DURATION_FRAMES = (\d+)/)[1];console.log('frames',s);if(+s<1000)process.exit(1)"
+
+      - name: Render MainStory
+        run: npx remotion render MainStory out/italy-probashi-ep01.mp4 --concurrency=4 --log=info
+        env:
+          REMOTION_TOKEN: ${{ secrets.RENDER_TOKEN }}
+
+      - name: Upload film
+        uses: actions/upload-artifact@v4
+        with:
+          name: italy-probashi-ep01
+          path: out/italy-probashi-ep01.mp4
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload frame report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: timeline-report
+          path: src/film/data.ts
+          retention-days: 30
+
+      # Uses the repo secret (never a committed file) to publish a commit status.
+      - name: Publish render status
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.RENDER_TOKEN }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            STATE=$([ "${{ job.status }}" = "success" ] && echo success || echo failure)
+            curl -sS -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/statuses/${GITHUB_SHA}" \
+              -d "{\"state\":\"$STATE\",\"description\":\"Remotion render finished\",\"context\":\"render/film\"}" \
+              > /dev/null || true
+          fi

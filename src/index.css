@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --color-manila: #efe8d9;
+  --color-card: #e4dbc8;
+  --color-ink: #17140f;
+  --color-kodak: #ffb81c;
+  --color-china: #d2352a;
+  --color-greige: #8b8271;
+  --color-gate: #0c0b09;
+  --color-silver: #c9c4b6;
+
+  --font-slate: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-bn: "Anek Bangla", "Noto Sans Bengali", sans-serif;
+  --font-editorial: "Instrument Serif", Georgia, serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: #efe8d9;
+    color: #17140f;
+    font-family: var(--font-bn);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: #ffb81c;
+    color: #17140f;
+  }
+  * {
+    scrollbar-color: #8b8271 #e4dbc8;
+    scrollbar-width: thin;
+  }
+}
+
+@layer utilities {
+  .smallcaps {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .paper {
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23p)' opacity='0.35'/></svg>");
+    background-size: 180px 180px;
+  }
+  .punch {
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+  .sprocket {
+    background-color: #0c0b09;
+    background-image: radial-gradient(circle at center, #efe8d9 0 5px, rgba(0, 0, 0, 0) 5.5px);
+    background-size: 42px 24px;
+    background-position: center;
+  }
+}
+
+/* ---- mechanical, struck motion ------------------------------------- */
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(1.03);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes arm-snap {
+  0% {
+    transform: rotate(-27deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes blip {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.anim-stamp {
+  animation: stamp-in 620ms cubic-bezier(0.2, 0.9, 0.1, 1) both;
+}
+.anim-arm {
+  transform-origin: 4% 100%;
+  animation: arm-snap 520ms cubic-bezier(0.16, 1.1, 0.3, 1) 260ms both;
+}
+.anim-rule {
+  transform-origin: left center;
+  animation: rule-draw 900ms cubic-bezier(0.2, 0.9, 0.1, 1) both;
+}
+.anim-blip {
+  animation: blip 1.6s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-stamp,
+  .anim-arm,
+  .anim-rule,
+  .anim-blip {
+    animation: none !important;
+  }
+}
