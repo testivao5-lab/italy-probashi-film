@@ -117,6 +117,29 @@ const Sprockets: React.FC = () => (
 );
 
 /* ------------------------------------------------------------- waveform */
+const Bars = React.memo(function Bars({ fill, opacity }: { fill: string; opacity: number }) {
+  return (
+    <>
+      {PEAKS.map((v: number, i: number) => {
+        const h = Math.max(1.5, v);
+        return <rect key={i} x={i + 0.15} y={100 - h} width={0.7} height={h} fill={fill} opacity={opacity} />;
+      })}
+    </>
+  );
+});
+
+const SceneTicks = React.memo(function SceneTicks() {
+  return (
+    <>
+      {SCENES.map((s) =>
+        s.no === 1 ? null : (
+          <rect key={s.no} x={(s.start / DURATION_SECONDS) * 720} y={0} width={0.9} height={100} fill="#D2352A" />
+        )
+      )}
+    </>
+  );
+});
+
 export const Waveform: React.FC<{ time: number; onSeek: (t: number) => void }> = ({ time, onSeek }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState(false);
@@ -143,27 +166,19 @@ export const Waveform: React.FC<{ time: number; onSeek: (t: number) => void }> =
       onPointerUp={() => setDrag(false)}
       onPointerCancel={() => setDrag(false)}
     >
+      {/* bars are memoised and revealed through a clip rect, so a 30 fps
+          playhead update only touches two elements instead of 720 */}
       <svg viewBox="0 0 720 100" preserveAspectRatio="none" className="h-[132px] w-full" aria-hidden>
-        {PEAKS.map((v: number, i: number) => {
-          const h = Math.max(1.5, v);
-          const on = i / 720 <= played;
-          return (
-            <rect
-              key={i}
-              x={i + 0.15}
-              y={100 - h}
-              width={0.7}
-              height={h}
-              fill={on ? "#FFB81C" : "#17140F"}
-              opacity={on ? 1 : 0.7}
-            />
-          );
-        })}
-        {SCENES.map((s) =>
-          s.no === 1 ? null : (
-            <rect key={s.no} x={(s.start / DURATION_SECONDS) * 720} y={0} width={0.9} height={100} fill="#D2352A" />
-          )
-        )}
+        <defs>
+          <clipPath id="wf-played">
+            <rect x={0} y={0} width={played * 720} height={100} />
+          </clipPath>
+        </defs>
+        <Bars fill="#17140F" opacity={0.7} />
+        <g clipPath="url(#wf-played)">
+          <Bars fill="#FFB81C" opacity={1} />
+        </g>
+        <SceneTicks />
         <rect x={played * 720} y={0} width={1.1} height={100} fill="#D2352A" />
       </svg>
 

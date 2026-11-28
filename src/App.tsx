@@ -1,9 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { PlayerRef } from "@remotion/player";
-import { Gate, Waveform, timecode, useAudioSync } from "./components/Gate";
+import { Gate, Waveform, shotAt, timecode, useAudioSync } from "./components/Gate";
 import { ShotList } from "./components/ShotList";
 import { Filmstrip, Binder, Pipeline, Footer, REPO } from "./components/Sections";
 import { DURATION_SECONDS, FPS } from "./film/data";
+
+// sections that never depend on the playhead are memoised out of the
+// 30 fps re-render cycle
+const StaticFilmstrip = memo(Filmstrip);
+const StaticBinder = memo(Binder);
+const StaticPipeline = memo(Pipeline);
+const StaticFooter = memo(Footer);
 
 const NAV = [
   ["gate", "ফিল্ম গেট"],
@@ -168,11 +175,13 @@ export default function App() {
         onToggleSound={toggleSound}
       />
 
-      <ShotList time={time} onSeek={seek} />
-      <Filmstrip onSeek={seek} />
-      <Binder />
-      <Pipeline />
-      <Footer />
+      {/* the active shot only changes ~128 times in 11 minutes, so the 128-row
+          table is not reconciled on every one of the 19,862 playhead ticks */}
+      <ShotList active={shotAt(time)} onSeek={seek} />
+      <StaticFilmstrip onSeek={seek} />
+      <StaticBinder />
+      <StaticPipeline />
+      <StaticFooter />
 
       <a
         href={REPO}

@@ -1,17 +1,16 @@
 import React, { useMemo, useState } from "react";
-import { SCENES, SHOTS } from "../film/data";
-import { shotAt, timecode } from "./Gate";
+import { SCENES, SHOTS, type Shot } from "../film/data";
+import { timecode } from "./Gate";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 type Props = {
-  time: number;
+  active: Shot;
   onSeek: (t: number) => void;
 };
 
-export const ShotList: React.FC<Props> = ({ time, onSeek }) => {
+export const ShotList: React.FC<Props> = ({ active, onSeek }) => {
   const [filter, setFilter] = useState<number | null>(null);
-  const active = shotAt(time);
   const rows = useMemo(() => (filter === null ? SHOTS : SHOTS.filter((s) => s.scene === filter)), [filter]);
   const scene = SCENES.find((s) => s.no === (filter ?? active.scene));
 
